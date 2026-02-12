@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>💘 발렌타인 궁합 계산기</title>
+<meta name="description" content="두 사람의 이름으로 알아보는 발렌타인 궁합! 연애 케미 유형과 추천 데이트까지">
+<meta property="og:title" content="💘 발렌타인 궁합 계산기">
+<meta property="og:description" content="우리의 궁합은 몇 %? 지금 확인해보세요!">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--toss-blue:#3182F6;--toss-red:#F04452;--toss-pink:#FF6B8A;
+--toss-gray-50:#F9FAFB;--toss-gray-100:#F2F4F6;--toss-gray-200:#E5E8EB;
+--toss-gray-400:#B0B8C1;--toss-gray-500:#8B95A1;--toss-gray-600:#6B7684;
+--toss-gray-700:#4E5968;--toss-gray-800:#333D4B;--toss-gray-900:#191F28;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Segoe UI',sans-serif;background:linear-gradient(135deg,#FFF0F3,#FFE0E6,#FFF5F7);min-height:100dvh;display:flex;justify-content:center;align-items:center;color:var(--toss-gray-900)}
+.container{width:100%;max-width:480px;min-height:100dvh;padding:24px 20px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.floating-hearts{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.heart{position:absolute;font-size:20px;animation:floatUp linear infinite;opacity:0.3}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:0.3}90%{opacity:0.3}100%{transform:translateY(-10vh) rotate(360deg);opacity:0}}
+.content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column}
+.header{text-align:center;padding:32px 0 24px}
+.header h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--toss-red),var(--toss-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:15px;color:var(--toss-gray-600);margin-top:8px;line-height:1.5}
+.card{background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:20px;padding:28px 24px;margin-bottom:16px;box-shadow:0 4px 24px rgba(0,0,0,0.06)}
+.input-group{margin-bottom:20px}
+.input-group:last-child{margin-bottom:0}
+.input-label{font-size:13px;font-weight:600;color:var(--toss-gray-600);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.input-field{width:100%;padding:14px 16px;border:2px solid var(--toss-gray-200);border-radius:14px;font-size:17px;font-weight:500;color:var(--toss-gray-900);background:#fff;outline:none;transition:all 0.2s}
+.input-field:focus{border-color:var(--toss-pink);box-shadow:0 0 0 4px rgba(255,107,138,0.1)}
+.input-field::placeholder{color:var(--toss-gray-400)}
+.heart-divider{text-align:center;font-size:32px;margin:4px 0;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.btn{width:100%;padding:16px;border:none;border-radius:16px;font-size:17px;font-weight:700;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.btn-primary{background:linear-gradient(135deg,var(--toss-red),var(--toss-pink));color:#fff;box-shadow:0 4px 16px rgba(240,68,82,0.3)}
+.btn-primary:active{transform:scale(0.97)}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed}
+.btn-share{background:linear-gradient(135deg,var(--toss-blue),#5B9CF6);color:#fff;box-shadow:0 4px 16px rgba(49,130,246,0.3);margin-top:12px}
+.btn-retry{background:var(--toss-gray-100);color:var(--toss-gray-700);margin-top:8px}
+
+/* Result */
+.result-section{display:none;animation:fadeInUp 0.6s ease}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.score-circle{width:180px;height:180px;margin:0 auto 24px;position:relative}
+.score-circle svg{transform:rotate(-90deg)}
+.score-circle .bg{fill:none;stroke:var(--toss-gray-100);stroke-width:10}
+.score-circle .progress{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.5s ease}
+.score-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-number{font-size:48px;font-weight:800;line-height:1}
+.score-unit{font-size:20px;font-weight:600;color:var(--toss-gray-500)}
+.score-label{font-size:13px;color:var(--toss-gray-500);margin-top:4px}
+.names-display{text-align:center;font-size:20px;font-weight:700;margin-bottom:20px}
+.names-display .heart-icon{color:var(--toss-red);margin:0 8px;animation:pulse 1.5s ease-in-out infinite}
+.type-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:14px;font-weight:700;margin-bottom:16px}
+.detail-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--toss-gray-100)}
+.detail-item:last-child{border-bottom:none}
+.detail-label{font-size:14px;color:var(--toss-gray-600)}
+.detail-value{font-size:14px;font-weight:600;color:var(--toss-gray-900)}
+.date-recommend{background:linear-gradient(135deg,#FFF0F3,#FFE8EC);border-radius:16px;padding:20px;margin-top:16px}
+.date-recommend h3{font-size:15px;font-weight:700;color:var(--toss-red);margin-bottom:12px}
+.date-recommend p{font-size:14px;color:var(--toss-gray-700);line-height:1.6}
+.fortune-text{font-size:15px;color:var(--toss-gray-700);line-height:1.7;text-align:center;padding:8px 0}
+
+.input-section{}
+
+/* Loading */
+.loading{display:none;text-align:center;padding:60px 0}
+.loading-hearts{font-size:36px;animation:loadBounce 1s ease-in-out infinite}
+@keyframes loadBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.loading p{margin-top:16px;font-size:15px;color:var(--toss-gray-600);font-weight:500}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="floating-hearts" id="floatingHearts"></div>
+<div class="content">
+<div class="header">
+<h1>💘 발렌타인 궁합 계산기</h1>
+<p>두 사람의 이름으로 알아보는<br>운명적 궁합과 연애 케미</p>
+</div>
+
+<div class="input-section" id="inputSection">
+<div class="card">
+<div class="input-group">
+<div class="input-label">👤 첫 번째 사람</div>
+<input type="text" class="input-field" id="name1" placeholder="이름을 입력하세요" maxlength="10" autocomplete="off">
+</div>
+<div class="heart-divider">💕</div>
+<div class="input-group">
+<div class="input-label">👤 두 번째 사람</div>
+<input type="text" class="input-field" id="name2" placeholder="이름을 입력하세요" maxlength="10" autocomplete="off">
+</div>
+</div>
+<button class="btn btn-primary" id="calcBtn" onclick="calculate()" disabled>궁합 확인하기 💘</button>
+</div>
+
+<div class="loading" id="loading">
+<div class="loading-hearts">💘💕💗</div>
+<p>두 사람의 궁합을 분석하고 있어요...</p>
+</div>
+
+<div class="result-section" id="resultSection">
+<div class="card" style="text-align:center">
+<div class="names-display" id="namesDisplay"></div>
+<div class="score-circle">
+<svg width="180" height="180" viewBox="0 0 180 180">
+<circle class="bg" cx="90" cy="90" r="80"/>
+<circle class="progress" id="progressCircle" cx="90" cy="90" r="80" stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+</svg>
+<div class="score-text">
+<div class="score-number" id="scoreNumber">0</div>
+<div class="score-unit">%</div>
+<div class="score-label">궁합 점수</div>
+</div>
+</div>
+<span class="type-badge" id="typeBadge"></span>
+<div class="fortune-text" id="fortuneText"></div>
+</div>
+
+<div class="card">
+<h3 style="font-size:16px;font-weight:700;margin-bottom:12px">📊 상세 분석</h3>
+<div id="detailItems"></div>
+<div class="date-recommend" id="dateRecommend"></div>
+</div>
+
+<button class="btn btn-share" onclick="shareResult()">결과 공유하기 📤</button>
+<button class="btn btn-retry" onclick="retry()">다시 해보기 🔄</button>
+</div>
+</div>
+</div>
+
+<script>
+// Floating hearts background
+(function(){
+const c=document.getElementById('floatingHearts');
+const hearts=['💕','💗','💘','💖','❤️','🩷','💝'];
+for(let i=0;i<15;i++){
+const h=document.createElement('span');
+h.className='heart';
+h.textContent=hearts[i%hearts.length];
+h.style.left=Math.random()*100+'%';
+h.style.animationDuration=(8+Math.random()*12)+'s';
+h.style.animationDelay=Math.random()*10+'s';
+h.style.fontSize=(14+Math.random()*18)+'px';
+c.appendChild(h);
+}
+})();
+
+const n1=document.getElementById('name1');
+const n2=document.getElementById('name2');
+const btn=document.getElementById('calcBtn');
+
+function checkInputs(){btn.disabled=!(n1.value.trim()&&n2.value.trim())}
+n1.addEventListener('input',checkInputs);
+n2.addEventListener('input',checkInputs);
+
+// Hash function for consistent results
+function hashNames(a,b){
+const s=a+'\u2764'+b;
+let h=0;
+for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0}
+return Math.abs(h);
+}
+
+const types=[
+{min:90,name:'운명의 소울메이트',color:'#F04452',bg:'#FFF0F3',emoji:'💘',desc:'전생에 약속한 인연! 서로를 위해 태어난 두 사람이에요.'},
+{min:80,name:'찰떡궁합 커플',color:'#FF6B8A',bg:'#FFF5F7',emoji:'💕',desc:'말하지 않아도 통하는 사이! 함께할수록 빛나는 관계예요.'},
+{min:70,name:'설레는 케미 폭발',color:'#FF8FA3',bg:'#FFF8FA',emoji:'💗',desc:'만날 때마다 심쿵! 두근거림이 멈추지 않는 관계예요.'},
+{min:60,name:'따뜻한 동반자',color:'#3182F6',bg:'#F0F6FF',emoji:'🫶',desc:'서로에게 편안한 안식처가 되어줄 수 있는 사이예요.'},
+{min:50,name:'성장하는 관계',color:'#34C759',bg:'#F0FFF4',emoji:'🌱',desc:'함께 노력하면 더 깊어질 수 있는 가능성이 있어요!'},
+{min:35,name:'밀당 전문가',color:'#FF9500',bg:'#FFF8F0',emoji:'🎭',desc:'적당한 긴장감이 매력! 서로를 더 알아가면 좋겠어요.'},
+{min:0,name:'반전 매력 궁합',color:'#8E8E93',bg:'#F5F5F7',emoji:'✨',desc:'뜻밖의 조합이지만, 반전 매력으로 사로잡을 수 있어요!'}
+];
+
+const categories=['대화 궁합','감정 교감','유머 코드','미래 비전','스킨십 궁합','취미 궁합'];
+const dates=[
+{title:'🎬 영화관 데이트',desc:'감성 영화 보면서 손 꼭 잡기! 팝콘은 카라멜 vs 버터 논쟁으로 더 가까워져요.'},
+{title:'☕ 감성 카페 투어',desc:'예쁜 카페 3곳 돌면서 서로의 이야기 나누기. 라떼아트 사진은 필수!'},
+{title:'🎡 놀이공원 데이트',desc:'롤러코스터에서 손 잡고 비명 지르기! 솜사탕 나눠먹기도 잊지 마세요.'},
+{title:'🍳 쿠킹 클래스',desc:'함께 요리하면서 호흡 맞추기! 서로의 새로운 매력을 발견할 수 있어요.'},
+{title:'🌃 한강 야경 산책',desc:'따뜻한 음료 들고 한강변 걸으며 이야기하기. 편의점 라면도 꿀맛!'},
+{title:'🎨 미술관 데이트',desc:'작품 보면서 서로의 감성 공유하기. 전시 후 근처 맛집도 탐방!'},
+{title:'📚 북카페 데이트',desc:'같은 공간에서 각자의 책 읽기. 가끔 눈 마주치면 미소 짓기 💕'},
+{title:'🎤 노래방 데이트',desc:'듀엣곡 부르면서 케미 확인! 서로의 18번 노래 알아가는 재미.'}
+];
+
+function calculate(){
+const a=n1.value.trim(),b=n2.value.trim();
+if(!a||!b)return;
+document.getElementById('inputSection').style.display='none';
+document.getElementById('loading').style.display='block';
+
+setTimeout(()=>{
+const h=hashNames(a,b);
+const score=35+((h%66));// 35~100
+const type=types.find(t=>score>=t.min);
+const dateIdx=h%dates.length;
+
+// Category scores
+const catScores=categories.map((_,i)=>{
+const cs=Math.max(25,Math.min(99,score+((hashNames(a+i,b+i)%31)-15)));
+return cs;
+});
+
+// Render
+document.getElementById('loading').style.display='none';
+const rs=document.getElementById('resultSection');
+rs.style.display='block';
+
+document.getElementById('namesDisplay').innerHTML=
+`${a}<span class="heart-icon">♥</span>${b}`;
+
+const circle=document.getElementById('progressCircle');
+const circumference=502.65;
+circle.style.stroke=type.color;
+
+// Animate score
+let current=0;
+const target=score;
+const scoreEl=document.getElementById('scoreNumber');
+const anim=setInterval(()=>{
+current+=2;
+if(current>=target){current=target;clearInterval(anim)}
+scoreEl.textContent=current;
+circle.style.strokeDashoffset=circumference-(circumference*current/100);
+},20);
+
+const badge=document.getElementById('typeBadge');
+badge.textContent=type.emoji+' '+type.name;
+badge.style.background=type.bg;
+badge.style.color=type.color;
+
+document.getElementById('fortuneText').textContent=type.desc;
+
+// Details
+const detailsHtml=categories.map((cat,i)=>
+`<div class="detail-item"><span class="detail-label">${cat}</span><span class="detail-value">${catScores[i]}%</span></div>`
+).join('');
+document.getElementById('detailItems').innerHTML=detailsHtml;
+
+const d=dates[dateIdx];
+document.getElementById('dateRecommend').innerHTML=
+`<h3>💝 추천 데이트</h3><p><b>${d.title}</b><br>${d.desc}</p>`;
+
+},1800);
+}
+
+function shareResult(){
+const a=n1.value.trim(),b=n2.value.trim();
+const h=hashNames(a,b);
+const score=35+((h%66));
+const type=types.find(t=>score>=t.min);
+const text=`💘 ${a} ♥ ${b} 궁합: ${score}%!\n${type.emoji} ${type.name}\n\n나도 해보기 👉`;
+const url=location.href;
+if(navigator.share){
+navigator.share({title:'발렌타인 궁합 계산기',text,url}).catch(()=>{});
+}else{
+navigator.clipboard.writeText(text+' '+url).then(()=>alert('결과가 복사되었어요! 붙여넣기로 공유해보세요 💕'));
+}
+}
+
+function retry(){
+document.getElementById('resultSection').style.display='none';
+document.getElementById('inputSection').style.display='block';
+n1.value='';n2.value='';btn.disabled=true;n1.focus();
+}
+
+// Enter key
+document.addEventListener('keydown',e=>{
+if(e.key==='Enter'&&!btn.disabled)calculate();
+});
+</script>
+</body>
+</html>
